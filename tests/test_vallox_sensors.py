@@ -13,6 +13,23 @@ from vallox_websocket_api import (
 )
 
 
+async def test_sensor_metrics_recover_after_no_sensor_reading(vallox, ws, raw_table):
+    ws.recv.side_effect = [
+        raw_table(vallox, {"A_CYC_RH_VALUE": 0, "A_CYC_CO2_VALUE": 0}),
+        raw_table(vallox, {"A_CYC_RH_VALUE": 45, "A_CYC_CO2_VALUE": 800}),
+    ]
+
+    unavailable = await vallox.fetch_metric_data()
+    assert unavailable.get("A_CYC_RH_VALUE") is None
+    assert unavailable.get("A_CYC_CO2_VALUE") is None
+    assert unavailable["A_CYC_RH_VALUE"] is None
+    assert unavailable["A_CYC_CO2_VALUE"] is None
+
+    recovered = await vallox.fetch_metric_data()
+    assert recovered.get("A_CYC_RH_VALUE") == 45
+    assert recovered.get("A_CYC_CO2_VALUE") == 800
+
+
 @pytest.mark.parametrize(
     "profile, enabled",
     [

@@ -304,6 +304,9 @@ class Client:
                 value = to_celsius(value)
             elif value == 0xFFFF and key not in _NO_TIME_LIMIT_KEYS:
                 value = None
+            elif value == 0 and key in ("A_CYC_RH_VALUE", "A_CYC_CO2_VALUE"):
+                # These aggregate sensor registers use 0 for "no sensor".
+                value = None
 
             metrics[key] = value
 

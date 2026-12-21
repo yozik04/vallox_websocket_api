@@ -139,6 +139,39 @@ async def test_fetch_metric_timer_without_time_limit(
     assert result["A_CYC_CO2_SENSOR_0"] is None
 
 
+@pytest.mark.parametrize("filtered", [False, True])
+@pytest.mark.parametrize(
+    "rh, co2, expected_rh, expected_co2",
+    [
+        (0, 0, None, None),
+        (0, 800, None, 800),
+        (45, 0, 45, None),
+        (1, 1, 1, 1),
+        (100, 10000, 100, 10000),
+        (0xFFFF, 0xFFFF, None, None),
+    ],
+)
+async def test_fetch_sensor_metrics(
+    client: Client, ws, raw_table, filtered, rh, co2, expected_rh, expected_co2
+):
+    values = {
+        "A_CYC_RH_VALUE": rh,
+        "A_CYC_CO2_VALUE": co2,
+        "A_CYC_STATE": 0,
+        "A_CYC_BOOST_TIMER": 0,
+        "A_CYC_RH_BASIC_LEVEL": 0,
+    }
+    ws.recv.return_value = raw_table(client, values)
+
+    result = await client.fetch_metrics(list(values) if filtered else None)
+
+    assert {key: result[key] for key in values} == {
+        **values,
+        "A_CYC_RH_VALUE": expected_rh,
+        "A_CYC_CO2_VALUE": expected_co2,
+    }
+
+
 async def test_set_temp_value(client: Client, ws):
     await client.set_values({"A_CYC_BOOST_AIR_TEMP_TARGET": "19"})
 
