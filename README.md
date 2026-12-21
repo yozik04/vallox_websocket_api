@@ -157,6 +157,11 @@ When no data model is loaded, the client tries the unit's `js/bundle.js`, then
 `js/vallox.js`. If neither can be loaded, it falls back to the bundled 2.0.16
 model.
 
+`fetch_metrics()` and `fetch_metric_data()` return `None` for
+`A_CYC_RH_VALUE` (humidity) and `A_CYC_CO2_VALUE` (CO2) when the unit reports
+0, meaning "no sensor". Valid readings resume on the next poll that reports
+a measurement.
+
 ## Profile control:
 
 ```python
